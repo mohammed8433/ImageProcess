@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionLab — Digital Image Processing Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Top Studio Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="4" />
+          <circle cx="8.5" cy="8.5" r="1.75" />
+          <path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.12 0L6 19" />
+        </svg>
+      </div>
+      <div>
+        <h1>VisionLab <span class="badge-pill">Pure NumPy Engine</span></h1>
+        <p class="brand-sub">Goal-Driven Digital Image Processing Studio</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <!-- Upload JPG / PNG -->
+      <label for="fileInput" class="btn btn-secondary upload-btn" title="Upload JPG or PNG (RGB or Grayscale)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Upload Image (JPG / PNG)</span>
+      </label>
+      <input id="fileInput" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" hidden />
+
+      <!-- Quick Sample Switcher -->
+      <div class="sample-group">
+        <span class="sample-label">Samples:</span>
+        <button type="button" class="chip-btn" data-sample="shapes_rgb">RGB Objects</button>
+        <button type="button" class="chip-btn" data-sample="dark_scene">Dark Scene</button>
+        <button type="button" class="chip-btn" data-sample="low_contrast">Hazy Hills</button>
+        <button type="button" class="chip-btn" data-sample="grayscale_lab">Grayscale Rings</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div class="studio-layout">
+    <!-- Left Control Sidebar: User Goals & Parameters -->
+    <aside class="sidebar">
+      <div class="panel-section">
+        <div class="section-header">
+          <span class="step-num">1</span>
+          <div>
+            <h2>What result do you need?</h2>
+            <p class="muted-text">Pick a goal — the backend selects the right algorithm.</p>
+          </div>
+        </div>
+
+        <!-- Accessible Dropdown (synced with visual goal cards) -->
+        <div class="goal-select-wrap">
+          <label for="goalDropdown" class="sr-only">Choose processing goal</label>
+          <select id="goalDropdown" class="select-input">
+            <option value="grayscale">Convert to grayscale</option>
+            <option value="binary">Black &amp; white (binary)</option>
+            <option value="brightness">Brighter / darker</option>
+            <option value="contrast">Improve contrast</option>
+            <option value="fix_exposure">Fix dark / bright image</option>
+            <option value="denoise">Remove noise</option>
+            <option value="blur">Blur / smooth</option>
+            <option value="edges">Detect edges</option>
+            <option value="sharpen">Sharpen</option>
+            <option value="frequency">Frequency filters</option>
+            <option value="segment">Separate objects (segmentation)</option>
+          </select>
+        </div>
+
+        <!-- Visual Goal Grid (All 11 Options from Project Table) -->
+        <div class="goal-grid" id="goalGrid" role="radiogroup" aria-label="Image processing goals">
+          <button type="button" class="goal-card active" data-goal="grayscale">
+            <span class="goal-icon">◐</span>
+            <span class="goal-text">
+              <strong>Convert to grayscale</strong>
+              <small>Luminance 0.299R + 0.587G + 0.114B</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="binary">
+            <span class="goal-icon">◑</span>
+            <span class="goal-text">
+              <strong>Black &amp; white (binary)</strong>
+              <small>Clean two-tone thresholding</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="brightness">
+            <span class="goal-icon">☀</span>
+            <span class="goal-text">
+              <strong>Brighter / darker</strong>
+              <small>Shift overall light intensity</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="contrast">
+            <span class="goal-icon">◈</span>
+            <span class="goal-text">
+              <strong>Improve contrast</strong>
+              <small>Pop dull tones &amp; dynamic range</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="fix_exposure">
+            <span class="goal-icon">⚡</span>
+            <span class="goal-text">
+              <strong>Fix dark / bright image</strong>
+              <small>Recover shadows or highlights (γ)</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="denoise">
+            <span class="goal-icon">✦</span>
+            <span class="goal-text">
+              <strong>Remove noise</strong>
+              <small>Clean grain or salt &amp; pepper specks</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="blur">
+            <span class="goal-icon">◌</span>
+            <span class="goal-text">
+              <strong>Blur / smooth</strong>
+              <small>Soften textures &amp; fine details</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="edges">
+            <span class="goal-icon">⬡</span>
+            <span class="goal-text">
+              <strong>Detect edges</strong>
+              <small>Extract structural boundaries</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="sharpen">
+            <span class="goal-icon">▲</span>
+            <span class="goal-text">
+              <strong>Sharpen</strong>
+              <small>Crisp high-frequency detail boost</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="frequency">
+            <span class="goal-icon">〰</span>
+            <span class="goal-text">
+              <strong>Frequency filters</strong>
+              <small>2D FFT Low-Pass &amp; High-Pass</small>
+            </span>
+          </button>
+
+          <button type="button" class="goal-card" data-goal="segment">
+            <span class="goal-icon">❖</span>
+            <span class="goal-text">
+              <strong>Separate objects</strong>
+              <small>Isolate foreground shapes or colors</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Sliders & Optional Method Override (Bonus #1) -->
+      <div class="panel-section params-section">
+        <div class="section-header">
+          <span class="step-num">2</span>
+          <div>
+            <h2>Fine-Tune Controls</h2>
+            <p class="muted-text" id="paramHint">Adjust sliders or leave on smart defaults.</p>
+          </div>
+        </div>
+
+        <div id="dynamicControls" class="controls-stack">
+          <!-- Populated dynamically by app.js based on selected goal -->
+        </div>
+
+        <!-- Primary Apply CTA -->
+        <button type="button" id="applyBtn" class="btn btn-primary btn-apply" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          <span>Apply Filter</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Studio Canvas Area -->
+    <main class="workspace">
+      <!-- Action & Bonus Toolbar: Noise Injection + Sequential Chaining + Download -->
+      <section class="studio-toolbar" aria-label="Image actions and bonus tools">
+        <div class="toolbar-left">
+          <span class="toolbar-group-label">Test Noise:</span>
+          <button type="button" id="addSpNoiseBtn" class="btn btn-ghost btn-sm" disabled title="Corrupt image with Salt &amp; Pepper impulse specks">
+            + Salt &amp; Pepper
+          </button>
+          <button type="button" id="addGaussNoiseBtn" class="btn btn-ghost btn-sm" disabled title="Add Gaussian sensor grain">
+            + Gaussian Noise
+          </button>
+
+          <span class="divider"></span>
+
+          <button type="button" id="chainBtn" class="btn btn-accent-outline btn-sm" disabled title="Promote current result to input so you can apply another filter on top of it">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>Use Result for Next Filter</span>
+          </button>
+
+          <button type="button" id="undoChainBtn" class="btn btn-ghost btn-sm" disabled title="Step back one chained operation">
+            Undo Step
+          </button>
+          <button type="button" id="resetBtn" class="btn btn-ghost btn-sm" disabled title="Restore original uploaded image">
+            Reset Original
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <a id="downloadBtn" class="btn btn-success btn-sm disabled" download="processed_result.png" aria-disabled="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download Result</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Chained Pipeline Breadcrumb Bar (Bonus #3) -->
+      <div id="pipelineBar" class="pipeline-bar hidden">
+        <span class="pipeline-title">Active Pipeline:</span>
+        <div id="pipelineSteps" class="pipeline-steps"></div>
+      </div>
+
+      <!-- Empty State / Drag & Drop Zone (shown before first image load) -->
+      <div id="emptyDropzone" class="empty-dropzone">
+        <div class="dropzone-card">
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+          </div>
+          <h2>Drop a JPG or PNG image here to begin</h2>
+          <p>Supports both <strong>RGB Color</strong> and <strong>Grayscale</strong> images. Grayscale conversions happen automatically whenever an algorithm needs 2D intensity input.</p>
+          <div class="dropzone-actions">
+            <label for="fileInput" class="btn btn-primary">Choose Image File</label>
+            <button type="button" class="btn btn-secondary" data-sample="shapes_rgb">Load Demo Scene</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Comparison Stage (Required: Original & Result Side by Side) -->
+      <section id="comparisonStage" class="comparison-grid hidden" aria-label="Original and processed images side by side">
+        <!-- Original / Current Input Card -->
+        <article class="viewport-card">
+          <header class="viewport-header">
+            <div class="viewport-title-group">
+              <span class="status-dot dot-orig"></span>
+              <h3 id="inputCardTitle">Original Image</h3>
+              <span id="origFilename" class="file-tag">—</span>
+            </div>
+            <div class="meta-pills">
+              <span id="origModeBadge" class="meta-pill">RGB</span>
+              <span id="origDimBadge" class="meta-pill mono">—</span>
+            </div>
+          </header>
+
+          <div class="canvas-frame">
+            <img id="originalImg" alt="Original uploaded input" />
+          </div>
+
+          <footer class="viewport-footer">
+            <div class="hist-box">
+              <div class="hist-label">
+                <span>Intensity Distribution</span>
+                <span id="origStatsText" class="mono">Mean: —</span>
+              </div>
+              <canvas id="origHistCanvas" width="320" height="54"></canvas>
+            </div>
+          </footer>
+        </article>
+
+        <!-- Processed Result Card -->
+        <article class="viewport-card result-card">
+          <header class="viewport-header">
+            <div class="viewport-title-group">
+              <span class="status-dot dot-res"></span>
+              <h3>Processed Result</h3>
+              <span id="execTimeBadge" class="time-tag mono hidden">0 ms</span>
+            </div>
+            <div class="meta-pills">
+              <span id="resModeBadge" class="meta-pill">—</span>
+              <span id="resDimBadge" class="meta-pill mono">—</span>
+            </div>
+          </header>
+
+          <div class="canvas-frame" id="resultFrame">
+            <div id="resultPlaceholder" class="result-placeholder">
+              <p>Select a goal on the left and click <strong>Apply Filter</strong></p>
+            </div>
+            <img id="resultImg" class="hidden" alt="Processed output image" />
+            <div id="loadingOverlay" class="loading-overlay hidden">
+              <div class="spinner"></div>
+              <span>Running NumPy algorithm…</span>
+            </div>
+          </div>
+
+          <footer class="viewport-footer">
+            <div class="algo-banner" id="algoBanner">
+              <span class="algo-label">Backend Algorithm:</span>
+              <strong id="algoNameText">Waiting for Apply…</strong>
+            </div>
+            <div class="hist-box">
+              <div class="hist-label">
+                <span>Result Distribution</span>
+                <span id="resStatsText" class="mono">Mean: —</span>
+              </div>
+              <canvas id="resHistCanvas" width="320" height="54"></canvas>
+            </div>
+          </footer>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
